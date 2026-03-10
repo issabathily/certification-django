@@ -1,0 +1,569 @@
+{% extends "base.html" %}
+
+{% block title %}{{ employe.prenom }} {{ employe.nom }} — RH{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<style>
+  :root {
+    --purple:     #7c3aed;
+    --purple-bg:  #f5f3ff;
+    --amber:      #d97706;
+    --amber-bg:   #fffbeb;
+    --cyan:       #0891b2;
+    --cyan-bg:    #ecfeff;
+  }
+
+  /* ── Page header ── */
+  .detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  /* ── Hero card ── */
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    padding: 24px 26px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent) 0%, #60a5fa 100%);
+  }
+
+  .hero-inner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .hero-left { display: flex; align-items: flex-start; gap: 18px; }
+
+  .hero-avatar {
+    width: 64px; height: 64px;
+    border-radius: var(--radius-lg);
+    background: var(--accent-bg);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    font-family: var(--mono);
+    letter-spacing: -1px;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+  }
+
+  .hero-name {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.4px;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 3px;
+  }
+
+  .hero-matricule {
+    font-size: 12px;
+    color: var(--ink-4);
+    font-family: var(--mono);
+    margin-bottom: 10px;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .tag::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .tag-green  { background: var(--green-bg);  color: var(--green);  }
+  .tag-green::before  { background: var(--green); }
+  .tag-blue   { background: var(--accent-bg); color: var(--accent); }
+  .tag-blue::before   { background: var(--accent); }
+  .tag-cyan   { background: var(--cyan-bg);   color: var(--cyan);   }
+  .tag-cyan::before   { background: var(--cyan); }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--radius);
+    font-family: var(--font); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; border: 1px solid transparent;
+    text-decoration: none;
+    transition: all var(--transition);
+    line-height: 1; white-space: nowrap; user-select: none;
+  }
+  .btn-ghost {
+    background: var(--surface); border-color: var(--border);
+    color: var(--ink-2); box-shadow: var(--shadow-xs);
+  }
+  .btn-ghost:hover { background: var(--surface-3); border-color: var(--border-2); color: var(--ink); cursor: pointer; }
+  .btn-primary {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff; box-shadow: 0 1px 4px rgba(37,99,235,.2);
+  }
+  .btn-primary:hover { background: var(--accent-dk); cursor: pointer; }
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+  /* ── Main grid ── */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+
+  /* ── Cards ── */
+  .d-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .d-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .d-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .d-card-title-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .d-card-body { padding: 20px; }
+
+  /* ── Info grid ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 24px;
+  }
+  @media (max-width: 560px) { .info-grid { grid-template-columns: 1fr; } }
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    cursor: default;
+  }
+
+  .info-item:hover {
+    border-color: var(--border-2);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    cursor: default;
+  }
+
+  .info-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--ink-4);
+  }
+
+  .info-value {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .info-value i { color: var(--ink-4); font-size: 13px; }
+
+  .info-value a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .info-value a:hover { text-decoration: underline; cursor: pointer; }
+
+  /* ── Contract list ── */
+  .contracts-list {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .contract-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    background: var(--surface-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition), transform var(--transition);
+    cursor: default;
+  }
+
+  .contract-item:hover {
+    border-color: var(--border-2);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-1px);
+    cursor: default;
+  }
+
+  .contract-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px;
+    margin-bottom: 5px;
+  }
+  .contract-badge.CDI         { background: #e0f2fe; color: #0369a1; }
+  .contract-badge.CDD         { background: var(--amber-bg); color: var(--amber); }
+  .contract-badge.PRESTATAIRE { background: var(--red-bg); color: var(--red); }
+  .contract-badge.STAGE       { background: var(--accent-bg); color: var(--accent); }
+  .contract-badge.ALTERNANCE  { background: var(--purple-bg); color: var(--purple); }
+
+  .contract-dates {
+    font-size: 12px;
+    color: var(--ink-4);
+    font-family: var(--mono);
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .contract-dates .dot {
+    width: 3px; height: 3px; border-radius: 50%;
+    background: var(--ink-4); flex-shrink: 0;
+  }
+
+  .contract-salary {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -.3px;
+    text-align: right;
+  }
+  .contract-salary-label {
+    font-size: 11px;
+    color: var(--ink-4);
+    text-align: right;
+  }
+
+  .current-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 7px; border-radius: 20px;
+    background: var(--green-bg); color: var(--green);
+    margin-top: 4px;
+  }
+  .current-badge::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%; background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+
+  /* ── Empty state ── */
+  .empty-block {
+    text-align: center;
+    padding: 28px 16px;
+  }
+  .empty-icon {
+    width: 44px; height: 44px;
+    border-radius: var(--radius);
+    background: var(--surface-3);
+    color: var(--ink-4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin: 0 auto 12px;
+  }
+  .empty-title { font-weight: 500; color: var(--ink-2); margin-bottom: 4px; font-size: 14px; }
+  .empty-sub { font-size: 12.5px; color: var(--ink-4); margin-bottom: 14px; }
+
+  /* ── Stat chips ── */
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .stat-chip {
+    flex: 1;
+    min-width: 80px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    cursor: default;
+  }
+  .stat-chip:hover {
+    border-color: var(--border-2);
+    box-shadow: var(--shadow-xs);
+    cursor: default;
+  }
+  .stat-chip-val {
+    font-size: 20px; font-weight: 700;
+    color: var(--ink); letter-spacing: -.5px;
+    line-height: 1.2;
+  }
+  .stat-chip-label {
+    font-size: 11px; color: var(--ink-4);
+    font-weight: 500; text-transform: uppercase;
+    letter-spacing: .4px; margin-top: 2px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="detail-header">
+  <div>
+    <!-- breadcrumb -->
+    <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-4);margin-bottom:10px;">
+      <a href="{% url 'emploiyerapp:employe_list' %}" style="color:var(--ink-3);text-decoration:none;transition:color var(--transition);"
+         onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--ink-3)'">
+        Employés
+      </a>
+      <i class="bi bi-chevron-right" style="font-size:10px;"></i>
+      <span>{{ employe.prenom }} {{ employe.nom }}</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <a href="{% url 'emploiyerapp:employe_list' %}" class="btn btn-ghost">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+    <a href="{% url 'emploiyerapp:employe_update' employe.pk %}" class="btn btn-primary">
+      <i class="bi bi-pencil"></i> Modifier
+    </a>
+  </div>
+</div>
+
+<!-- Hero -->
+<div class="hero-card">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-avatar">
+        {{ employe.prenom|first|upper }}{{ employe.nom|first|upper }}
+      </div>
+      <div>
+        <div class="hero-name">{{ employe.prenom }} {{ employe.nom }}</div>
+        <div class="hero-matricule">{{ employe.matricule }}</div>
+        <div class="hero-tags">
+          <span class="tag tag-green">
+            <i class="bi bi-briefcase-fill" style="font-size:10px;"></i>
+            {{ employe.poste }}
+          </span>
+          {% if employe.departement %}
+          <span class="tag tag-blue">
+            <i class="bi bi-diagram-3" style="font-size:10px;"></i>
+            {{ employe.departement.nom }}
+          </span>
+          {% endif %}
+          <span class="tag tag-cyan">
+            <i class="bi bi-calendar3" style="font-size:10px;"></i>
+            Depuis {{ employe.date_embauche|date:"Y" }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="stats-row" style="margin-bottom:0;">
+      <div class="stat-chip">
+        <div class="stat-chip-val">{{ contrats|length }}</div>
+        <div class="stat-chip-label">Contrat(s)</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip-val">{{ employe.date_embauche|timesince|truncatewords:1 }}</div>
+        <div class="stat-chip-label">Ancienneté</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Content grid -->
+<div class="detail-grid">
+
+  <!-- Informations -->
+  <div class="d-card">
+    <div class="d-card-header">
+      <div class="d-card-title">
+        <span class="d-card-title-dot" style="background:var(--accent);"></span>
+        Informations personnelles
+      </div>
+    </div>
+    <div class="d-card-body">
+      <div class="info-grid">
+
+        <div class="info-item">
+          <div class="info-label">Email</div>
+          <div class="info-value">
+            <i class="bi bi-envelope"></i>
+            <a href="mailto:{{ employe.email }}">{{ employe.email }}</a>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">Téléphone</div>
+          <div class="info-value">
+            <i class="bi bi-telephone"></i>
+            <a href="tel:{{ employe.telephone }}">{{ employe.telephone }}</a>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">Date d'embauche</div>
+          <div class="info-value">
+            <i class="bi bi-calendar3"></i>
+            {{ employe.date_embauche|date:"d/m/Y" }}
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">Poste</div>
+          <div class="info-value">
+            <i class="bi bi-briefcase"></i>
+            {{ employe.poste }}
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">Département</div>
+          <div class="info-value">
+            <i class="bi bi-building"></i>
+            {% if employe.departement %}
+              {{ employe.departement.nom }}
+            {% else %}
+              <span style="color:var(--ink-4);font-style:italic;font-weight:400;">Non défini</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">Matricule</div>
+          <div class="info-value">
+            <i class="bi bi-hash"></i>
+            <span style="font-family:var(--mono);">{{ employe.matricule }}</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Contrats -->
+  <div class="d-card">
+    <div class="d-card-header">
+      <div class="d-card-title">
+        <span class="d-card-title-dot" style="background:var(--purple, #7c3aed);"></span>
+        Contrats
+      </div>
+      <a href="{% url 'emploiyerapp:contrat_create' %}" class="btn btn-ghost btn-sm">
+        <i class="bi bi-plus-lg"></i> Ajouter
+      </a>
+    </div>
+    <div class="d-card-body">
+      {% if contrats %}
+        <ul class="contracts-list">
+          {% for c in contrats %}
+          <li class="contract-item">
+            <div>
+              <div class="contract-badge {{ c.type }}">
+                <i class="bi bi-file-earmark-text"></i>
+                {{ c.type }}
+              </div>
+              <div class="contract-dates">
+                <i class="bi bi-calendar-event" style="font-size:11px;"></i>
+                {{ c.date_debut|date:"d/m/Y" }}
+                {% if c.date_fin %}
+                  <span class="dot"></span>
+                  {{ c.date_fin|date:"d/m/Y" }}
+                {% else %}
+                  <span class="dot"></span>
+                  <span style="color:var(--green);">En cours</span>
+                {% endif %}
+              </div>
+              {% if not c.date_fin %}
+                <div class="current-badge">Actif</div>
+              {% endif %}
+            </div>
+            <div>
+              <div class="contract-salary">
+                {{ c.salaire|floatformat:"0" }}&nbsp;<span style="font-size:11px;font-weight:500;color:var(--ink-3);">F</span>
+              </div>
+              <div class="contract-salary-label">Brut / mois</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-block">
+          <div class="empty-icon"><i class="bi bi-file-earmark-x"></i></div>
+          <div class="empty-title">Aucun contrat</div>
+          <div class="empty-sub">Cet employé n'a pas encore de contrat enregistré.</div>
+          <a href="{% url 'emploiyerapp:contrat_create' %}" class="btn btn-ghost btn-sm">
+            <i class="bi bi-plus-lg"></i> Créer un contrat
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,602 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ titre }} — RH{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:        #0d1117;
+    --ink-2:      #374151;
+    --ink-3:      #6b7280;
+    --ink-4:      #9ca3af;
+    --surface:    #ffffff;
+    --surface-2:  #f8f9fb;
+    --surface-3:  #f1f3f6;
+    --border:     #e5e8ed;
+    --border-2:   #d0d5dd;
+    --accent:     #2563eb;
+    --accent-bg:  #eff4ff;
+    --accent-dk:  #1d4ed8;
+    --green:      #16a34a;
+    --green-bg:   #f0fdf4;
+    --amber:      #d97706;
+    --amber-bg:   #fffbeb;
+    --purple:     #7c3aed;
+    --purple-bg:  #f5f3ff;
+    --red:        #dc2626;
+    --red-bg:     #fef2f2;
+    --radius-sm:  6px;
+    --radius:     10px;
+    --radius-lg:  14px;
+    --radius-xl:  18px;
+    --shadow-xs:  0 1px 2px rgba(13,17,23,.04);
+    --shadow-sm:  0 1px 4px rgba(13,17,23,.06), 0 2px 8px rgba(13,17,23,.04);
+    --font:       'DM Sans', sans-serif;
+    --mono:       'DM Mono', monospace;
+    --transition: 150ms cubic-bezier(.4,0,.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--surface-2);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* ── Page header ── */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .page-title-block { display: flex; align-items: center; gap: 14px; }
+  .page-icon {
+    width: 44px; height: 44px;
+    border-radius: var(--radius);
+    background: var(--purple);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(124,58,237,.3);
+  }
+  .page-title {
+    font-size: 20px; font-weight: 600;
+    letter-spacing: -.3px; color: var(--ink);
+    line-height: 1.2; margin: 0;
+  }
+  .page-sub { color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    font-family: var(--font); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; border: 1px solid transparent;
+    text-decoration: none;
+    transition: all var(--transition);
+    line-height: 1; white-space: nowrap; user-select: none;
+  }
+  .btn-ghost {
+    background: var(--surface); border-color: var(--border);
+    color: var(--ink-2); box-shadow: var(--shadow-xs);
+  }
+  .btn-ghost:hover { background: var(--surface-3); border-color: var(--border-2); color: var(--ink); }
+  .btn-primary {
+    background: var(--purple); border-color: var(--purple);
+    color: #fff; box-shadow: 0 1px 4px rgba(124,58,237,.25);
+  }
+  .btn-primary:hover { background: #6d28d9; border-color: #6d28d9; box-shadow: 0 2px 8px rgba(124,58,237,.35); }
+
+  /* ── Layout ── */
+  .form-layout {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 20px;
+    align-items: start;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  @media (max-width: 860px) { .form-layout { grid-template-columns: 1fr; } }
+
+  /* ── Card ── */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .card-section {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-section:last-of-type { border-bottom: none; }
+
+  .section-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 18px;
+  }
+  .section-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .6px; text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* ── Fields ── */
+  .fields-row {
+    display: grid; gap: 16px;
+  }
+  .fields-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .fields-row.cols-1 { grid-template-columns: 1fr; }
+  @media (max-width: 560px) { .fields-row.cols-2 { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  .field-label {
+    font-size: 12.5px; font-weight: 500;
+    color: var(--ink-2); letter-spacing: .1px;
+  }
+  .field-label .required { color: var(--red); margin-left: 2px; }
+  .field-hint { font-size: 11.5px; color: var(--ink-4); margin-top: 2px; }
+  .field-error {
+    font-size: 12px; color: var(--red);
+    display: flex; align-items: center; gap: 4px; margin-top: 2px;
+  }
+
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-icon {
+    position: absolute; left: 11px;
+    color: var(--ink-4); font-size: 14px;
+    pointer-events: none;
+    display: flex; align-items: center;
+    transition: color var(--transition);
+  }
+
+  .field input[type="text"],
+  .field input[type="number"],
+  .field input[type="date"],
+  .field select {
+    width: 100%;
+    font-family: var(--font); font-size: 13.5px; color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px 9px 36px;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    appearance: none; -webkit-appearance: none;
+  }
+  .field input:hover, .field select:hover { border-color: var(--border-2); }
+  .field input:focus, .field select:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(124,58,237,.1);
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px; cursor: pointer;
+  }
+  .field input::placeholder { color: var(--ink-4); }
+
+  .field.has-error input,
+  .field.has-error select { border-color: var(--red); background: var(--red-bg); }
+  .field.has-error input:focus,
+  .field.has-error select:focus { box-shadow: 0 0 0 3px rgba(220,38,38,.1); }
+  .field.has-error .input-icon { color: var(--red); }
+
+  /* Currency prefix */
+  .input-prefix-wrap { position: relative; display: flex; align-items: center; }
+  .input-prefix {
+    position: absolute; left: 0;
+    height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    width: 40px;
+    font-size: 12.5px; font-weight: 600;
+    color: var(--ink-3);
+    border-right: 1.5px solid var(--border);
+    pointer-events: none;
+    user-select: none;
+    transition: border-color var(--transition);
+  }
+  .field .input-prefix-wrap input {
+    padding-left: 52px;
+  }
+  .field .input-prefix-wrap input:focus ~ .input-prefix,
+  .field .input-prefix-wrap input:focus + .input-prefix { border-color: var(--purple); }
+
+  /* Alert */
+  .alert-error {
+    background: var(--red-bg); border: 1px solid #fca5a5;
+    border-radius: var(--radius); padding: 12px 16px;
+    font-size: 13.5px; color: var(--red);
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  /* Actions bar */
+  .form-actions {
+    display: flex; align-items: center;
+    justify-content: flex-end; gap: 8px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  /* ── Side panel ── */
+  .side-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .side-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .side-title {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .5px; text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .side-body { padding: 18px; }
+
+  /* Contract badge */
+  .contract-badge {
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 6px;
+    padding: 18px 12px;
+    background: var(--purple-bg);
+    border: 1.5px dashed #c4b5fd;
+    border-radius: var(--radius-lg);
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .contract-badge-icon {
+    width: 40px; height: 40px;
+    border-radius: var(--radius);
+    background: var(--purple);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    box-shadow: 0 2px 8px rgba(124,58,237,.25);
+  }
+  .contract-type-label {
+    font-size: 13px; font-weight: 600; color: var(--purple);
+    min-height: 18px;
+  }
+  .contract-emp-label {
+    font-size: 12px; color: var(--ink-3);
+    min-height: 16px;
+  }
+
+  /* Summary rows */
+  .summary-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-key {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--ink-3);
+  }
+  .summary-key i { font-size: 12px; }
+  .summary-val {
+    font-size: 13px; font-weight: 500; color: var(--ink-2);
+    text-align: right;
+    font-family: var(--mono);
+  }
+  .summary-val.empty { color: var(--ink-4); font-style: italic; font-family: var(--font); font-weight: 400; }
+
+  /* Contract type chips */
+  .type-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px;
+  }
+  .type-chip.cdi  { background: var(--green-bg);  color: var(--green); }
+  .type-chip.cdd  { background: var(--amber-bg);  color: var(--amber); }
+  .type-chip.stg  { background: var(--accent-bg); color: var(--accent); }
+  .type-chip.alt  { background: var(--purple-bg); color: var(--purple); }
+  .type-chip.def  { background: var(--surface-3); color: var(--ink-3); }
+
+  /* Tips */
+  .tips-card {
+    background: var(--purple-bg);
+    border: 1px solid #ddd6fe;
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin-top: 14px;
+  }
+  .tips-title {
+    font-size: 12px; font-weight: 600; color: var(--purple);
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 8px;
+  }
+  .tips-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; }
+  .tips-list li {
+    font-size: 12px; color: #5b21b6;
+    display: flex; align-items: flex-start; gap: 6px; line-height: 1.4;
+  }
+  .tips-list li::before { content: '·'; flex-shrink: 0; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+  <div class="page-title-block">
+    <div class="page-icon">
+      <i class="bi bi-file-earmark-text-fill"></i>
+    </div>
+    <div>
+      <h1 class="page-title">{{ titre }}</h1>
+      <p class="page-sub">Création d'un contrat employé</p>
+    </div>
+  </div>
+  <a href="{% url 'emploiyerapp:employe_list' %}" class="btn btn-ghost">
+    <i class="bi bi-arrow-left"></i>
+    Retour
+  </a>
+</div>
+
+<!-- Layout -->
+<div class="form-layout">
+
+  <!-- Form card -->
+  <div class="form-card">
+    <form method="post" novalidate id="contratForm">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div style="padding:20px 24px 0;">
+          <div class="alert-error">
+            <i class="bi bi-exclamation-circle-fill" style="flex-shrink:0;margin-top:1px;"></i>
+            <div>{{ form.non_field_errors }}</div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Section: Parties -->
+      <div class="card-section">
+        <div class="section-head">
+          <div class="section-dot" style="background:var(--purple);"></div>
+          <span class="section-title">Parties</span>
+        </div>
+        <div class="fields-row cols-1">
+
+          <div class="field {% if form.employe.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.employe.id_for_label }}">
+              Employé <span class="required">*</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-person"></i></span>
+              {{ form.employe }}
+            </div>
+            {% if form.employe.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.employe.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="field {% if form.type.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.type.id_for_label }}">
+              Type de contrat <span class="required">*</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-file-earmark-text"></i></span>
+              {{ form.type }}
+            </div>
+            {% if form.type.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.type.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Section: Durée -->
+      <div class="card-section">
+        <div class="section-head">
+          <div class="section-dot" style="background:var(--amber);"></div>
+          <span class="section-title">Durée</span>
+        </div>
+        <div class="fields-row cols-2">
+
+          <div class="field {% if form.date_debut.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.date_debut.id_for_label }}">
+              Date de début <span class="required">*</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-calendar-event"></i></span>
+              {{ form.date_debut }}
+            </div>
+            {% if form.date_debut.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.date_debut.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="field {% if form.date_fin.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.date_fin.id_for_label }}">
+              Date de fin
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-calendar-x"></i></span>
+              {{ form.date_fin }}
+            </div>
+            <span class="field-hint">Laisser vide pour un contrat indéterminé</span>
+            {% if form.date_fin.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.date_fin.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Section: Rémunération -->
+      <div class="card-section">
+        <div class="section-head">
+          <div class="section-dot" style="background:var(--green);"></div>
+          <span class="section-title">Rémunération</span>
+        </div>
+        <div class="fields-row cols-1">
+
+          <div class="field {% if form.salaire.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.salaire.id_for_label }}">
+              Salaire brut mensuel <span class="required">*</span>
+            </label>
+            <div class="input-wrap input-prefix-wrap">
+              <input type="number" name="salaire" id="{{ form.salaire.id_for_label }}"
+                     value="{{ form.salaire.value|default:'' }}"
+                     placeholder="0.00"
+                     {% if form.salaire.field.required %}required{% endif %}
+                     step="0.01" min="0">
+              <span class="input-prefix">XOF</span>
+            </div>
+            <span class="field-hint">Montant en francs CFA (FCFA)</span>
+            {% if form.salaire.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.salaire.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <a href="{% url 'emploiyerapp:employe_list' %}" class="btn btn-ghost">Annuler</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check2-circle"></i>
+          Enregistrer le contrat
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Side panel -->
+  <div>
+    <div class="side-card">
+      <div class="side-header">
+        <div class="side-title">Récapitulatif</div>
+      </div>
+      <div class="side-body">
+
+        <div class="contract-badge">
+          <div class="contract-badge-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+          <div class="contract-type-label" id="previewType">—</div>
+          <div class="contract-emp-label" id="previewEmp">Sélectionner un employé</div>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-key"><i class="bi bi-calendar-event"></i> Début</span>
+          <span class="summary-val empty" id="previewDebut">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key"><i class="bi bi-calendar-x"></i> Fin</span>
+          <span class="summary-val empty" id="previewFin">Indéterminé</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key"><i class="bi bi-cash-stack"></i> Salaire</span>
+          <span class="summary-val empty" id="previewSalaire">—</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tips-card">
+      <div class="tips-title"><i class="bi bi-lightbulb-fill"></i> À savoir</div>
+      <ul class="tips-list">
+        <li>Un CDI n'a pas de date de fin obligatoire.</li>
+        <li>Le salaire est exprimé en brut mensuel.</li>
+        <li>Un employé peut avoir plusieurs contrats successifs.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const form = document.getElementById('contratForm');
+
+  function val(name) {
+    const el = form.querySelector(`[name="${name}"]`);
+    return el ? el.value.trim() : '';
+  }
+
+  function fmtDate(str) {
+    if (!str) return null;
+    const [y, m, d] = str.split('-');
+    return (d && m && y) ? `${d}/${m}/${y}` : str;
+  }
+
+  function fmtSalaire(str) {
+    const n = parseFloat(str);
+    if (isNaN(n)) return null;
+    return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 0 }).format(n) + ' F';
+  }
+
+  function getEmpText() {
+    const sel = form.querySelector('[name="employe"]');
+    if (!sel) return null;
+    const opt = sel.options[sel.selectedIndex];
+    return (opt && opt.value) ? opt.text : null;
+  }
+
+  function getTypeText() {
+    const sel = form.querySelector('[name="type"]');
+    if (!sel) return null;
+    const opt = sel.options[sel.selectedIndex];
+    return (opt && opt.value) ? opt.text : null;
+  }
+
+  function setVal(id, text, fallback = '—') {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text || fallback;
+    el.classList.toggle('empty', !text);
+  }
+
+  function updatePreview() {
+    const type  = getTypeText();
+    const emp   = getEmpText();
+    const debut = fmtDate(val('date_debut'));
+    const fin   = fmtDate(val('date_fin'));
+    const sal   = fmtSalaire(val('salaire'));
+
+    setVal('previewType', type, '—');
+    setVal('previewEmp',  emp,  'Sélectionner un employé');
+    setVal('previewDebut', debut, '—');
+    setVal('previewFin',   fin,  'Indéterminé');
+    setVal('previewSalaire', sal, '—');
+  }
+
+  form?.addEventListener('input', updatePreview);
+  form?.addEventListener('change', updatePreview);
+  updatePreview();
+</script>
+{% endblock %}

@@ -1,0 +1,752 @@
+
+
+{% extends "base.html" %}
+
+{% block title %}{{ titre }} — RH{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:        #0d1117;
+    --ink-2:      #374151;
+    --ink-3:      #6b7280;
+    --ink-4:      #9ca3af;
+    --surface:    #ffffff;
+    --surface-2:  #f8f9fb;
+    --surface-3:  #f1f3f6;
+    --border:     #e5e8ed;
+    --border-2:   #d0d5dd;
+    --accent:     #2563eb;
+    --accent-bg:  #eff4ff;
+    --accent-dk:  #1d4ed8;
+    --red:        #dc2626;
+    --red-bg:     #fef2f2;
+    --radius-sm:  6px;
+    --radius:     10px;
+    --radius-lg:  14px;
+    --radius-xl:  18px;
+    --shadow-xs:  0 1px 2px rgba(13,17,23,.04);
+    --shadow-sm:  0 1px 4px rgba(13,17,23,.06), 0 2px 8px rgba(13,17,23,.04);
+    --shadow-md:  0 4px 16px rgba(13,17,23,.08), 0 1px 4px rgba(13,17,23,.04);
+    --font:       'DM Sans', sans-serif;
+    --mono:       'DM Mono', monospace;
+    --transition: 150ms cubic-bezier(.4,0,.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--surface-2);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Page header ── */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .page-title-block {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .page-icon {
+    width: 44px; height: 44px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(37,99,235,.3);
+  }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.3px;
+    color: var(--ink);
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .page-sub {
+    color: var(--ink-3);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: all var(--transition);
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .btn-ghost {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--ink-2);
+    box-shadow: var(--shadow-xs);
+  }
+  .btn-ghost:hover { background: var(--surface-3); border-color: var(--border-2); color: var(--ink); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 1px 4px rgba(37,99,235,.2);
+  }
+  .btn-primary:hover { background: var(--accent-dk); border-color: var(--accent-dk); box-shadow: 0 2px 8px rgba(37,99,235,.3); }
+
+  /* ── Layout ── */
+  .form-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .form-layout { grid-template-columns: 1fr; } }
+
+  /* ── Cards ── */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .card-section {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-section:last-child { border-bottom: none; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .section-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* ── Fields grid ── */
+  .fields-row {
+    display: grid;
+    gap: 16px;
+  }
+  .fields-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .fields-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .fields-row.cols-1 { grid-template-columns: 1fr; }
+
+  @media (max-width: 640px) {
+    .fields-row.cols-3,
+    .fields-row.cols-2 { grid-template-columns: 1fr; }
+  }
+
+  /* ── Field ── */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    letter-spacing: .1px;
+  }
+
+  .field-label .required {
+    color: var(--red);
+    margin-left: 2px;
+  }
+
+  .field-hint {
+    font-size: 11.5px;
+    color: var(--ink-4);
+    margin-top: 2px;
+  }
+
+  .field-error {
+    font-size: 12px;
+    color: var(--red);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  /* Input wrapper with icon */
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-icon {
+    position: absolute;
+    left: 11px;
+    color: var(--ink-4);
+    font-size: 14px;
+    pointer-events: none;
+    transition: color var(--transition);
+    display: flex;
+    align-items: center;
+  }
+
+  /* Override Django form inputs */
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="tel"],
+  .field input[type="date"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    font-family: var(--font);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px 9px 36px;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .field input[type="text"]:hover,
+  .field input[type="email"]:hover,
+  .field input[type="tel"]:hover,
+  .field input[type="date"]:hover,
+  .field input[type="number"]:hover,
+  .field select:hover {
+    border-color: var(--border-2);
+  }
+
+  .field input[type="text"]:focus,
+  .field input[type="email"]:focus,
+  .field input[type="tel"]:focus,
+  .field input[type="date"]:focus,
+  .field input[type="number"]:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+  }
+
+  /* Input with error state */
+  .field.has-error input,
+  .field.has-error select {
+    border-color: var(--red);
+    background: var(--red-bg);
+  }
+  .field.has-error input:focus,
+  .field.has-error select:focus {
+    box-shadow: 0 0 0 3px rgba(220,38,38,.1);
+  }
+  .field.has-error .input-icon { color: var(--red); }
+
+  /* Select arrow */
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+
+  /* Placeholder */
+  .field input::placeholder { color: var(--ink-4); }
+
+  /* ── Non-field errors ── */
+  .alert-error {
+    background: var(--red-bg);
+    border: 1px solid #fca5a5;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--red);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  /* ── Form actions ── */
+  .form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  /* ── Side card ── */
+  .side-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .side-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .side-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .side-body {
+    padding: 18px;
+  }
+
+  /* Avatar preview */
+  .avatar-preview {
+    width: 64px; height: 64px;
+    border-radius: var(--radius-lg);
+    background: var(--accent-bg);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    font-weight: 600;
+    font-family: var(--mono);
+    letter-spacing: -1px;
+    margin: 0 auto 16px;
+    transition: background var(--transition);
+    border: 2px solid var(--border);
+  }
+
+  .preview-name {
+    text-align: center;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    min-height: 22px;
+  }
+
+  .preview-sub {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-4);
+    font-family: var(--mono);
+    margin-top: 2px;
+    min-height: 16px;
+  }
+
+  .preview-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  .preview-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .preview-row:last-child { margin-bottom: 0; }
+
+  .preview-icon {
+    width: 28px; height: 28px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-3);
+    color: var(--ink-3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .preview-label { font-size: 11px; color: var(--ink-4); font-weight: 500; letter-spacing: .3px; text-transform: uppercase; line-height: 1; margin-bottom: 2px; }
+  .preview-val { font-size: 13px; color: var(--ink-2); min-height: 16px; }
+
+  /* Tips card */
+  .tips-card {
+    background: var(--accent-bg);
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin-top: 14px;
+  }
+
+  .tips-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .tips-list {
+    list-style: none;
+    padding: 0; margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .tips-list li {
+    font-size: 12px;
+    color: #1e40af;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.4;
+  }
+
+  .tips-list li::before {
+    content: '·';
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-title-block">
+    <div class="page-icon">
+      <i class="bi bi-person-badge-fill"></i>
+    </div>
+    <div>
+      <h1 class="page-title">{{ titre }}</h1>
+      <p class="page-sub">Saisie des informations collaborateur</p>
+    </div>
+  </div>
+  <div>
+    <a href="{% url 'emploiyerapp:employe_list' %}" class="btn btn-ghost">
+      <i class="bi bi-arrow-left"></i>
+      Retour à la liste
+    </a>
+  </div>
+</div>
+
+<!-- Layout -->
+<div class="form-layout">
+
+  <!-- Main form card -->
+  <div class="form-card">
+    <form method="post" novalidate id="employeForm">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div style="padding:20px 24px 0;">
+          <div class="alert-error">
+            <i class="bi bi-exclamation-circle-fill" style="flex-shrink:0;margin-top:1px;"></i>
+            <div>{{ form.non_field_errors }}</div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Section: Identité -->
+      <div class="card-section">
+        <div class="section-head">
+          <div class="section-dot"></div>
+          <span class="section-title">Identité</span>
+        </div>
+        <div class="fields-row cols-3">
+
+          <div class="field {% if form.matricule.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.matricule.id_for_label }}">
+              Matricule <span class="required">*</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-hash"></i></span>
+              {{ form.matricule }}
+            </div>
+            {% if form.matricule.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.matricule.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="field {% if form.nom.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.nom.id_for_label }}">
+              Nom <span class="required">*</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-person"></i></span>
+              {{ form.nom }}
+            </div>
+            {% if form.nom.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.nom.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="field {% if form.prenom.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.prenom.id_for_label }}">
+              Prénom <span class="required">*</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-person"></i></span>
+              {{ form.prenom }}
+            </div>
+            {% if form.prenom.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.prenom.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Section: Contact -->
+      <div class="card-section">
+        <div class="section-head">
+          <div class="section-dot" style="background:#16a34a;"></div>
+          <span class="section-title">Contact</span>
+        </div>
+        <div class="fields-row cols-2">
+
+          <div class="field {% if form.email.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.email.id_for_label }}">
+              Email <span class="required">*</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-envelope"></i></span>
+              {{ form.email }}
+            </div>
+            {% if form.email.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.email.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="field {% if form.telephone.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.telephone.id_for_label }}">
+              Téléphone
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-telephone"></i></span>
+              {{ form.telephone }}
+            </div>
+            {% if form.telephone.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.telephone.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Section: Poste -->
+      <div class="card-section">
+        <div class="section-head">
+          <div class="section-dot" style="background:#d97706;"></div>
+          <span class="section-title">Poste & Affectation</span>
+        </div>
+        <div class="fields-row cols-3">
+
+          <div class="field {% if form.date_embauche.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.date_embauche.id_for_label }}">
+              Date d'embauche <span class="required">*</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-calendar3"></i></span>
+              {{ form.date_embauche }}
+            </div>
+            {% if form.date_embauche.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.date_embauche.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="field {% if form.poste.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.poste.id_for_label }}">
+              Poste <span class="required">*</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-briefcase"></i></span>
+              {{ form.poste }}
+            </div>
+            {% if form.poste.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.poste.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="field {% if form.departement.errors %}has-error{% endif %}">
+            <label class="field-label" for="{{ form.departement.id_for_label }}">
+              Département
+            </label>
+            <div class="input-wrap">
+              <span class="input-icon"><i class="bi bi-building"></i></span>
+              {{ form.departement }}
+            </div>
+            <span class="field-hint">Optionnel</span>
+            {% if form.departement.errors %}
+              <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.departement.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <a href="{% url 'emploiyerapp:employe_list' %}" class="btn btn-ghost">
+          Annuler
+        </a>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check2-circle"></i>
+          Enregistrer
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Side panel -->
+  <div>
+    <div class="side-card">
+      <div class="side-header">
+        <div class="side-title">Aperçu</div>
+      </div>
+      <div class="side-body">
+        <div class="avatar-preview" id="previewAvatar">—</div>
+        <div class="preview-name" id="previewName">Nouveau collaborateur</div>
+        <div class="preview-sub" id="previewMatricule">Matricule</div>
+
+        <div class="preview-divider"></div>
+
+        <div class="preview-row">
+          <div class="preview-icon"><i class="bi bi-briefcase"></i></div>
+          <div>
+            <div class="preview-label">Poste</div>
+            <div class="preview-val" id="previewPoste">—</div>
+          </div>
+        </div>
+        <div class="preview-row">
+          <div class="preview-icon"><i class="bi bi-building"></i></div>
+          <div>
+            <div class="preview-label">Département</div>
+            <div class="preview-val" id="previewDept">—</div>
+          </div>
+        </div>
+        <div class="preview-row">
+          <div class="preview-icon"><i class="bi bi-envelope"></i></div>
+          <div>
+            <div class="preview-label">Email</div>
+            <div class="preview-val" id="previewEmail" style="word-break:break-all;">—</div>
+          </div>
+        </div>
+        <div class="preview-row">
+          <div class="preview-icon"><i class="bi bi-calendar3"></i></div>
+          <div>
+            <div class="preview-label">Embauche</div>
+            <div class="preview-val" id="previewDate">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tips-card">
+      <div class="tips-title"><i class="bi bi-lightbulb-fill"></i> Conseils</div>
+      <ul class="tips-list">
+        <li>Le matricule doit être unique pour chaque employé.</li>
+        <li>L'email sera utilisé pour les notifications RH.</li>
+        <li>Le département peut être assigné ultérieurement.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  /* Live preview */
+  const get = id => document.getElementById(id);
+
+  function val(name) {
+    const el = document.querySelector(`[name="${name}"]`);
+    return el ? el.value.trim() : '';
+  }
+
+  function initials(prenom, nom) {
+    const p = prenom ? prenom[0].toUpperCase() : '';
+    const n = nom ? nom[0].toUpperCase() : '';
+    return (p + n) || '?';
+  }
+
+  function formatDate(str) {
+    if (!str) return '—';
+    const [y, m, d] = str.split('-');
+    return d && m && y ? `${d}/${m}/${y}` : str;
+  }
+
+  function updatePreview() {
+    const prenom = val('prenom');
+    const nom    = val('nom');
+    const mat    = val('matricule');
+    const email  = val('email');
+    const poste  = val('poste');
+    const date   = val('date_embauche');
+
+    const deptEl = document.querySelector('[name="departement"]');
+    const deptText = deptEl ? deptEl.options[deptEl.selectedIndex]?.text : '';
+
+    get('previewAvatar').textContent   = initials(prenom, nom);
+    get('previewName').textContent     = [prenom, nom].filter(Boolean).join(' ') || 'Nouveau collaborateur';
+    get('previewMatricule').textContent = mat || 'Matricule';
+    get('previewPoste').textContent    = poste || '—';
+    get('previewDept').textContent     = (deptText && deptText !== '---------') ? deptText : '—';
+    get('previewEmail').textContent    = email || '—';
+    get('previewDate').textContent     = formatDate(date);
+  }
+
+  document.getElementById('employeForm')?.addEventListener('input', updatePreview);
+  document.getElementById('employeForm')?.addEventListener('change', updatePreview);
+  updatePreview();
+</script>
+{% endblock %}
